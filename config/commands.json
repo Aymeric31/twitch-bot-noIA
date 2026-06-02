@@ -1,0 +1,34 @@
+{
+  "commands": {
+    "brigadier": {
+      "description": "Commande principale",
+      "type": "custom",
+      "handler": "custom"
+    },
+    "titre": {
+      "description": "Affiche le titre du stream",
+      "type": "stream",
+      "handler": "getStreamTitle"
+    },
+    "horaire": {
+      "description": "Affiche les horaires de streaming",
+      "type": "schedule",
+      "handler": "schedule"
+    },
+    "reseaux": {
+      "description": "Affiche les réseaux sociaux",
+      "type": "socials",
+      "handler": "socials"
+    },
+    "clips": {
+      "description": "Affiche les meilleurs clips",
+      "type": "clips",
+      "handler": "clips"
+    },
+    "abone": {
+      "description": "Infos sur l'abonnement",
+      "type": "subscription",
+      "handler": "subscription"
+    }
+  }
+}

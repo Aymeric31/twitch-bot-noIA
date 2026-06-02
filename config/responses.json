@@ -1,0 +1,18 @@
+{
+  "schedule": "Les prochains streams sont prévus à : [SCHEDULE]",
+  "socials": {
+    "instagram": "Instagram: [INSTAGRAM_URL]",
+    "youtube": "YouTube: [YOUTUBE_URL]",
+    "discord": "Discord: [DISCORD_URL]",
+    "tiktok": "TikTok: [TIKTOK_URL]",
+    "all": "📱 Réseaux sociaux:\nInstagram: [INSTAGRAM_URL]\nYouTube: [YOUTUBE_URL]\nDiscord: [DISCORD_URL]\nTikTok: [TIKTOK_URL]"
+  },
+  "subscription": "Abonne-toi pour accéder à des emojis exclusifs, moins de pubs et soutenir la chaîne! 💜",
+  "clips": "Voici les meilleurs clips : [CLIPS]",
+  "errors": {
+    "empty": "Tu devrais poser une question plus complète ! 😊",
+    "cooldown": "Patiente un peu avant de poser une autre question, [USER] !",
+    "duplicate": "Tu as déjà envoyé cette question, [USER]! 😊",
+    "fetch_error": "Je n'arrive pas à récupérer l'information pour le moment. 😕"
+  }
+}

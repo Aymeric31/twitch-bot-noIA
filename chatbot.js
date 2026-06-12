@@ -31,17 +31,14 @@ let isProcessingQueue = false;
         CONFIG.twitch.clientId, 
         CONFIG.twitch.clientSecret,
         CONFIG.twitch.oauthTokenBot, 
-        CONFIG.twitch.oauthTokenBroadcaster, 
         CONFIG.twitch.botUserId,
         CONFIG.twitch.broadcasterId,
-        CONFIG.twitch.refreshTokenBot,
-        CONFIG.twitch.refreshTokenBroadcaster
+        CONFIG.twitch.refreshTokenBot
     );
 
     // Validate both tokens
     console.log('🔍 Validating tokens...');
     const isBotTokenValid = await twitchAPI.validateToken("bot");
-    const isBroadcasterTokenValid = await twitchAPI.validateToken("broadcaster");
 
     if (!isBotTokenValid) {
         console.warn('⚠️ Bot token invalid. Refreshing...');
@@ -49,18 +46,11 @@ let isProcessingQueue = false;
     } else {
         console.log('✅ Bot token valid');
     }
-
-    if (!isBroadcasterTokenValid) {
-        console.warn('⚠️ Broadcaster token invalid. Refreshing...');
-        await twitchAPI.refreshAccessToken("broadcaster");
-    } else {
-        console.log('✅ Broadcaster token valid');
-    }
     
     const schedule = await getSchedule(
         `https://api.twitch.tv/helix/schedule?broadcaster_id=${CONFIG.twitch.broadcasterId}`,
         CONFIG.twitch.clientId,
-        twitchAPI.getToken("bot")
+        twitchAPI.botOAuth
     );
     saveScheduleToFile(schedule);
     startWebSocketConnection();

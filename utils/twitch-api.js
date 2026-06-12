@@ -2,29 +2,27 @@ import fetch from 'node-fetch';
 import fs from 'fs';
 
 class TwitchAPI {
-        constructor(clientId, clientSecret, botOAuth, streamerOAuth, botUserId, broadcasterId, refreshTokenBot, refreshTokenStreamer) {
+        constructor(clientId, clientSecret, botOAuth, botUserId, broadcasterId, refreshTokenBot) {
         this.clientId = clientId;
         this.clientSecret = clientSecret;
         this.botOAuth = botOAuth;
-        this.streamerOAuth = streamerOAuth;
         this.botUserId = botUserId;
         this.broadcasterId = broadcasterId;
         this.refreshTokenBot = refreshTokenBot;
-        this.refreshTokenStreamer = refreshTokenStreamer;
-    }
-
-    getToken(type = "streamer") {
-        return type === "bot" ? this.botOAuth : this.streamerOAuth;
     }
 
     // ============================================
     // TOKEN MANAGEMENT
     // ============================================
 
-    async validateToken(type) {
+    getToken() {
+        return this.botOAuth;
+    }
+
+    async validateToken() {
         try {
             const response = await fetch('https://id.twitch.tv/oauth2/validate', {
-                headers: { 'Authorization': `OAuth ${this.getToken(type)}` },
+                headers: { 'Authorization': `OAuth ${this.botOAuth}` },
             });
             return response.ok;
         } catch (error) {
@@ -33,10 +31,8 @@ class TwitchAPI {
         }
     }
 
-    async refreshAccessToken(type) {
+    async refreshAccessToken() {
         try {
-            const refreshToken = type === "bot" ? this.refreshTokenBot : this.refreshTokenStreamer;
-            
             const response = await fetch('https://id.twitch.tv/oauth2/token', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -44,7 +40,7 @@ class TwitchAPI {
                     client_id: this.clientId,
                     client_secret: this.clientSecret,
                     grant_type: 'refresh_token',
-                    refresh_token: refreshToken
+                    refresh_token: this.refreshTokenBot
                 })
             });
 
@@ -52,30 +48,24 @@ class TwitchAPI {
 
             const data = await response.json();
             
-            if (type === "bot") {
-                this.botOAuth = data.access_token;
-                this.refreshTokenBot = data.refresh_token;
-            } else {
-                this.streamerOAuth = data.access_token;
-                this.refreshTokenStreamer = data.refresh_token;
-            }
+            this.botOAuth = data.access_token;
+            this.refreshTokenBot = data.refresh_token;
 
-            this.updateEnvFile(type, data.access_token, data.refresh_token);
-            console.log(`✅ Token ${type} refreshed successfully`);
+            this.updateEnvFile(data.access_token, data.refresh_token);
+            console.log(`✅ Token refreshed successfully`);
             
             return true;
         } catch (error) {
-            console.error(`Error refreshing ${type} token:`, error.message);
+            console.error(`Error refreshing token:`, error.message);
             return false;
         }
     }
 
-    updateEnvFile(type, accessToken, refreshToken) {
-        const tokenKey = type === "bot" ? "BOT" : "BROADCASTER";
+    updateEnvFile(accessToken, refreshToken) {
         let envContent = fs.readFileSync('.env', 'utf-8');
         envContent = envContent
-            .replace(new RegExp(`TWITCH_ACCESS_TOKEN_${tokenKey}=.*`), `TWITCH_ACCESS_TOKEN_${tokenKey}=${accessToken}`)
-            .replace(new RegExp(`TWITCH_REFRESH_TOKEN_${tokenKey}=.*`), `TWITCH_REFRESH_TOKEN_${tokenKey}=${refreshToken}`);
+            .replace(new RegExp(`TWITCH_ACCESS_TOKEN_BOT=.*`), `TWITCH_ACCESS_TOKEN_BOT=${accessToken}`)
+            .replace(new RegExp(`TWITCH_REFRESH_TOKEN_BOT=.*`), `TWITCH_REFRESH_TOKEN_BOT=${refreshToken}`);
         fs.writeFileSync('.env', envContent);
     }
 
@@ -107,7 +97,7 @@ class TwitchAPI {
             const response = await fetch('https://api.twitch.tv/helix/chat/messages', {
                 method: 'POST',
                 headers: {
-                    'Authorization': `Bearer ${this.getToken("bot")}`,
+                    'Authorization': `Bearer ${this.botOAuth}`,
                     'Client-Id': this.clientId,
                     'Content-Type': 'application/json',
                 },
@@ -143,7 +133,7 @@ class TwitchAPI {
         const response = await fetch('https://api.twitch.tv/helix/eventsub/subscriptions', {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${this.getToken("bot")}`,
+                'Authorization': `Bearer ${this.botOAuth}`,
                 'Client-Id': this.clientId,
                 'Content-Type': 'application/json',
             },
@@ -177,7 +167,7 @@ class TwitchAPI {
                 `https://api.twitch.tv/helix/users?login=${login}`,
                 {
                     headers: {
-                        'Authorization': `Bearer ${this.getToken("streamer")}`,
+                        'Authorization': `Bearer ${this.botOAuth}`,
                         'Client-Id': this.clientId,
                     },
                 }
@@ -196,32 +186,7 @@ class TwitchAPI {
         }
     }
 
-    // Check if a user is a moderator
-    async isUserModerator(userId) {
-        try {
-            const response = await fetch(
-                `https://api.twitch.tv/helix/moderation/moderators?broadcaster_id=${this.broadcasterId}&user_id=${userId}`,
-                {
-                    headers: {
-                        'Authorization': `Bearer ${this.getToken("streamer")}`,
-                        'Client-Id': this.clientId,
-                    },
-                }
-            );
-
-            if (!response.ok) {
-                console.error('Error checking moderator status:', response.statusText);
-                return false;
-            }
-
-            const data = await response.json();
-            return data.data && data.data.length > 0;
-        } catch (error) {
-            console.error('Error checking moderator:', error);
-            return false;
-        }
-    }
-
+    // Check if a user is broadcaster
     isUserBroadcaster(userId) {
         return userId === this.broadcasterId;
     }
@@ -230,7 +195,7 @@ class TwitchAPI {
         try {
             const response = await fetch(`https://api.twitch.tv/helix/streams?user_id=${this.broadcasterId}`, {
                 headers: {
-                    'Authorization': `Bearer ${this.getToken("bot")}`,
+                    'Authorization': `Bearer ${this.botOAuth}`,
                     'Client-Id': this.clientId,
                 },
             });
@@ -247,28 +212,6 @@ class TwitchAPI {
         }
     }
 
-    async getTopClips() {
-        try {
-            const response = await fetch(`https://api.twitch.tv/helix/clips?broadcaster_id=${this.broadcasterId}&first=3`, {
-                headers: {
-                    'Authorization': `Bearer ${this.getToken("bot")}`,
-                    'Client-Id': this.clientId,
-                },
-            });
-
-            if (!response.ok) throw new Error(`Failed to fetch clips: ${response.statusText}`);
-
-            const data = await response.json();
-            const clips = data.data;
-
-            if (clips.length === 0) return "Aucun clip n'a été trouvé.";
-
-            return clips.map(clip => `${clip.title} - ${clip.view_count} vues\n${clip.url}`).join('\n\n');
-        } catch (error) {
-            console.error("Error fetching clips:", error);
-            return "Impossible de récupérer les clips.";
-        }
-    }
 }
 
 export default TwitchAPI;

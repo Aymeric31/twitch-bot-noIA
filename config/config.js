@@ -7,11 +7,9 @@ export const CONFIG = {
         clientId: process.env.TWITCH_CLIENT_ID_BOT,
         clientSecret: process.env.TWITCH_CLIENT_SECRET_BOT,
         oauthTokenBot: process.env.TWITCH_ACCESS_TOKEN_BOT,
-        oauthTokenBroadcaster: process.env.TWITCH_ACCESS_TOKEN_BROADCASTER,
         botUserId: process.env.BOT_USER_ID,
         broadcasterId: process.env.TWITCH_BROADCASTER_ID,
-        refreshTokenBot: process.env.TWITCH_REFRESH_TOKEN_BOT,
-        refreshTokenBroadcaster: process.env.TWITCH_REFRESH_TOKEN_BROADCASTER
+        refreshTokenBot: process.env.TWITCH_REFRESH_TOKEN_BOT
     },
 
     urls: {

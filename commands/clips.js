@@ -10,8 +10,9 @@ export async function handleClipsCommand(twitchAPI) {
     try {
         const response = await fetch(`https://api.twitch.tv/helix/clips?broadcaster_id=${CONFIG.twitch.broadcasterId}&first=3`, {
             headers: {
-                'Authorization': `Bearer ${twitchAPI.getToken("streamer")}`,
+                'Authorization': `Bearer ${twitchAPI.getToken()}`,
                 'Client-Id': CONFIG.twitch.clientId,
+
             },
         });
 
